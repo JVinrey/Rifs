@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id       String @id @default(cuid())
+  email    String @unique
+  password String
+}
+
+model Rifa {
+  id           String     @id @default(cuid())
+  nombre       String
+  descripcion  String?
+  premio       String
+  imagenPremio String?
+  cantidad     Int
+  precio       Float?
+  estado       RifaEstado @default(ACTIVA)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  numeros      Numero[]
+}
+
+model Numero {
+  id        String     @id @default(cuid())
+  numero    Int
+  nombre    String?
+  apellido  String?
+  telefono  String?
+  estado    EstadoPago @default(LIBRE)
+  rifaId    String
+  rifa      Rifa       @relation(fields: [rifaId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@unique([rifaId, numero])
+}
+
+enum RifaEstado {
+  ACTIVA
+  FINALIZADA
+}
+
+enum EstadoPago {
+  LIBRE
+  RESERVADO
+  PAGADO
+}
